@@ -11,7 +11,7 @@ WINDOW_PENALTY = 100
 DEFAULT_START = {
     "Washing Machine": 9, "EV Charger": 20, "HVAC System": 7,
     "Dishwasher": 8, "Water Heater": 6, "Cloth Dryer": 10, "Pool Pump": 10,
-    "EV Charger 2": 17,
+     "EV Charger 2  (Second Car)": 17,
 }
 
 
