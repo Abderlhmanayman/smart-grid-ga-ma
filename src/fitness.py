@@ -1,17 +1,20 @@
 import unittest
 from numbers import Integral
 
-import energy_data_and_scenarios as data
+import data.data as data
+from src import models  # Updated: scenarios and shared helpers live in src/models.py.
 
-DEFAULT_SCENARIO = data.get_scenario("solar_summer_optimised")
+DEFAULT_SCENARIO = models.get_scenario("solar_summer_optimised")
 GRID_CO2_KG_PER_KWH = 0.19323
 PEAK_WEIGHT = 2
 WINDOW_PENALTY = 100
+
 # Task 1 demonstration times, adopted as a reference (not observed usage).
+
 DEFAULT_START = {
     "Washing Machine": 9, "EV Charger": 20, "HVAC System": 7,
     "Dishwasher": 8, "Water Heater": 6, "Cloth Dryer": 10, "Pool Pump": 10,
-     "EV Charger 2  (Second Car)": 17,
+    "EV Charger 2  (Second Car)": 17,
 }
 
 
@@ -34,7 +37,7 @@ def evaluate(schedule, scenario=DEFAULT_SCENARIO):
     for start in schedule:
         if isinstance(start, bool) or not isinstance(start, Integral):
             raise ValueError("Each start time must be an integer hour.")
-        if not 0 <= start < data.NUM_SLOTS:
+        if not 0 <= int(start) < data.NUM_SLOTS:
             raise ValueError("Start hours must be between 0 and 23.")
     for key in ("prices", "solar_gen", "baseline"):
         if len(scenario[key]) != data.NUM_SLOTS:
@@ -48,10 +51,10 @@ def evaluate(schedule, scenario=DEFAULT_SCENARIO):
         if end > appliance["latest_end"]:
             violations += 1
 
-    scheduled_kw = data.compute_load_profile(schedule, appliances)
+    scheduled_kw = models.compute_load_profile(schedule, appliances)
     load_kw = [b + s for b, s in zip(scenario["baseline"], scheduled_kw)]
     grid_kw = [max(0.0, load - solar)
-               for load, solar in zip(load_kw, scenario["solar_gen"])]
+            for load, solar in zip(load_kw, scenario["solar_gen"])]
     # Each slot lasts exactly one hour, so the hourly kW values sum to kWh.
     grid_kwh = sum(grid_kw)
     cost = sum(power * price for power, price in zip(grid_kw, scenario["prices"]))
@@ -72,7 +75,7 @@ class FitnessTests(unittest.TestCase):
         self.example = {
             "appliances": [
                 {"power_kw": p, "duration_slots": d, "earliest_start": 0,
-                 "latest_end": deadline}
+                "latest_end": deadline}
                 for p, d, deadline in [(2, 1, 23), (3, 2, 24), (2, 1, 24)]
             ],
             "prices": [1]*6 + [2]*10 + [5]*6 + [2]*2,
@@ -88,7 +91,7 @@ class FitnessTests(unittest.TestCase):
             with self.subTest(starts=starts):
                 r = evaluate(starts, self.example)
                 self.assertEqual((r["cost"], r["peak"], r["violations"],
-                                  r["fitness"]), (cost, peak, 0, fitness))
+                                r["fitness"]), (cost, peak, 0, fitness))
 
     def test_deadline_and_early_start(self):
         self.example["appliances"][2]["earliest_start"] = 5
@@ -109,18 +112,18 @@ class FitnessTests(unittest.TestCase):
                 evaluate(starts, self.example)
 
     def test_team_scenarios(self):
-        for name in data.SCENARIOS:
+        for name in models.SCENARIOS:
             with self.subTest(scenario=name):
-                sc = data.get_scenario(name)
+                sc = models.get_scenario(name)
                 starts = baseline_schedule(sc)
                 r = evaluate(starts, sc)
                 self.assertEqual(r["violations"], 0)
-                self.assertEqual(data.validate_schedule(starts, sc["appliances"]), [])
-                expected = data.compute_energy_cost(starts, sc["appliances"],
+                self.assertEqual(models.validate_schedule(starts, sc["appliances"]), [])
+                expected = models.compute_energy_cost(starts, sc["appliances"],
                                                     sc["prices"], sc["solar_gen"],
                                                     sc["baseline"])
                 self.assertEqual(round(r["cost"], 4), expected)
-                self.assertEqual(r["peak"], data.compute_peak_load(
+                self.assertEqual(r["peak"], models.compute_peak_load(
                     starts, sc["appliances"], sc["baseline"]))
 
 
@@ -129,11 +132,12 @@ if __name__ == "__main__":
     if not unittest.TextTestRunner(verbosity=2).run(tests).wasSuccessful():
         raise SystemExit(1)
     print("\nBaseline schedules (before optimisation)")
-    for name in data.SCENARIOS:
-        scenario = data.get_scenario(name)
+    for name in models.SCENARIOS:
+        scenario = models.get_scenario(name)
         starts = baseline_schedule(scenario)
         r = evaluate(starts, scenario)
         print(f"{name}: {starts}\n  Cost={r['cost']:.4f}  Peak={r['peak']:.2f} kW"
-              f"  CO2={r['co2']:.4f} kg  Violations={r['violations']}"
-              f"  Fitness={r['fitness']:.4f}")
+            f"  CO2={r['co2']:.4f} kg  Violations={r['violations']}"
+            f"  Fitness={r['fitness']:.4f}")
+
 
