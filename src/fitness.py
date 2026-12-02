@@ -139,5 +139,3 @@ if __name__ == "__main__":
         print(f"{name}: {starts}\n  Cost={r['cost']:.4f}  Peak={r['peak']:.2f} kW"
             f"  CO2={r['co2']:.4f} kg  Violations={r['violations']}"
             f"  Fitness={r['fitness']:.4f}")
-
-
