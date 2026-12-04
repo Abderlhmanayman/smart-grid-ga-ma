@@ -4,7 +4,6 @@ from numbers import Integral
 from data.data import (
     NUM_SLOTS,
     PEAK_THRESHOLD_KW,
-    PENALTY_WEIGHT,
     APPLIANCES,
     PRICE_TIERS,
     SOLAR_GEN,
@@ -69,8 +68,6 @@ SCENARIOS = {
         "baseline"    : BASELINE_LOAD,
     },
 }
-
-
 
 def get_scenario(name: str) -> dict:
     if name not in SCENARIOS:
@@ -168,7 +165,6 @@ def build_appliance_schedule(
 
     return schedule
 
-
 def compute_load_profile(
     start_times: list[int],
     appliances: list[dict] | None = None,
@@ -192,7 +188,7 @@ def compute_load_profile(
         raise ValueError("Provide exactly one start time per appliance.")
 
     if any(isinstance(start, bool) or not isinstance(start, Integral)
-           or not 0 <= start < NUM_SLOTS for start in start_times):
+            or not 0 <= start < NUM_SLOTS for start in start_times):
         raise ValueError("Start hours must be integers between 0 and 23.")
 
     profile = [0.0] * NUM_SLOTS
@@ -220,7 +216,6 @@ def compute_load_profile(
 
     return profile
 
-
 def compute_energy_cost(start_times: list[int],
                         appliances: list[dict]  | None = None,
                         prices    : list[float] | None = None,
@@ -247,8 +242,6 @@ def compute_energy_cost(start_times: list[int],
         net = baseline[t] + shiftable[t] - solar_gen[t]
         total_cost += prices[t] * max(net, 0.0)
     return round(total_cost, 4)
-
-
 
 def compute_peak_load(
     start_times: list[int],
@@ -279,8 +272,6 @@ def compute_peak_load(
 
     return max(b + s for b, s in zip(baseline, shiftable))
 
-
-
 def validate_schedule(start_times: list[int],
                     appliances: list[dict] | None = None) -> list[str]:
     if appliances is None:
@@ -290,7 +281,7 @@ def validate_schedule(start_times: list[int],
         raise ValueError("Provide exactly one start time per appliance.")
     
     if any(isinstance(start, bool) or not isinstance(start, Integral)
-           or not 0 <= start < NUM_SLOTS for start in start_times):
+            or not 0 <= start < NUM_SLOTS for start in start_times):
         raise ValueError("Start hours must be integers between 0 and 23.")
 
     violations = []
@@ -315,7 +306,7 @@ def validate_schedule(start_times: list[int],
 
 
 ###################### Quick test
-
+{
 # def print_summary():
 #     """Print a human-readable summary of all loaded data."""
 #     print("=" * 60)
@@ -426,115 +417,116 @@ def validate_schedule(start_times: list[int],
 #     print("All 5 scenarios passed!")
 
 # if __name__ == "__main__":
-    print_summary()
+#     print_summary()
 
-    print("\n--- Decoder Tests ---")
+#     print("\n--- Decoder Tests ---")
 
-    def active_hours(schedule):
-        return [
-            hour for hour, running in enumerate(schedule)
-            if running == 1
-        ]
+#     def active_hours(schedule):
+#         return [
+#             hour for hour, running in enumerate(schedule)
+#             if running == 1
+#         ]
 
-    # Test 1: Non-interruptible appliance
-    washing_schedule = build_appliance_schedule(
-        start_time=9,
-        appliance=APPLIANCES[0]
-    )
+#     # Test 1: Non-interruptible appliance
+#     washing_schedule = build_appliance_schedule(
+#         start_time=9,
+#         appliance=APPLIANCES[0]
+#     )
 
-    print("\nTest 1 - Washing Machine:")
-    print("Active hours:", active_hours(washing_schedule))
+#     print("\nTest 1 - Washing Machine:")
+#     print("Active hours:", active_hours(washing_schedule))
 
-    assert active_hours(washing_schedule) == [9, 10]
-    print("PASS")
-
-
-    # Test 2: Price-aware scheduling
-    test_prices = [0.0] * NUM_SLOTS
-    test_prices[19:24] = [0.50, 0.40, 0.10, 0.30, 0.05]
-
-    ev_schedule = build_appliance_schedule(
-        start_time=18,
-        appliance=APPLIANCES[1],
-        current_load=[0.0] * NUM_SLOTS,
-        prices=test_prices,
-        solar_gen=[0.0] * NUM_SLOTS,
-        baseline=[0.0] * NUM_SLOTS
-    )
-
-    print("\nTest 2 - Price-aware EV:")
-    print("Active hours:", active_hours(ev_schedule))
-
-    assert active_hours(ev_schedule) == [18, 21, 22, 23]
-    print("PASS")
+#     assert active_hours(washing_schedule) == [9, 10]
+#     print("PASS")
 
 
-    # Test 3: Load-aware scheduling
-    test_appliance = {
-        "name": "Test Appliance",
-        "power_kw": 1.0,
-        "duration_slots": 2,
-        "interruptible": True,
-        "earliest_start": 1,
-        "latest_end": 6
-    }
+#     # Test 2: Price-aware scheduling
+#     test_prices = [0.0] * NUM_SLOTS
+#     test_prices[19:24] = [0.50, 0.40, 0.10, 0.30, 0.05]
 
-    test_load = [0.0] * NUM_SLOTS
-    test_load[2] = 7.0
-    test_load[4] = 4.0
-    test_load[5] = 2.0
+#     ev_schedule = build_appliance_schedule(
+#         start_time=18,
+#         appliance=APPLIANCES[1],
+#         current_load=[0.0] * NUM_SLOTS,
+#         prices=test_prices,
+#         solar_gen=[0.0] * NUM_SLOTS,
+#         baseline=[0.0] * NUM_SLOTS
+#     )
 
-    load_schedule = build_appliance_schedule(
-        start_time=1,
-        appliance=test_appliance,
-        current_load=test_load,
-        prices=[0.10] * NUM_SLOTS,
-        solar_gen=[0.0] * NUM_SLOTS,
-        baseline=[0.0] * NUM_SLOTS
-    )
+#     print("\nTest 2 - Price-aware EV:")
+#     print("Active hours:", active_hours(ev_schedule))
 
-    print("\nTest 3 - Load-aware scheduling:")
-    print("Active hours:", active_hours(load_schedule))
-
-    assert active_hours(load_schedule) == [1, 3]
-    print("PASS")
+#     assert active_hours(ev_schedule) == [18, 21, 22, 23]
+#     print("PASS")
 
 
-    # Test 4: Solar-aware scheduling
-    test_solar = [0.0] * NUM_SLOTS
-    test_solar[2] = 2.0
+#     # Test 3: Load-aware scheduling
+#     test_appliance = {
+#         "name": "Test Appliance",
+#         "power_kw": 1.0,
+#         "duration_slots": 2,
+#         "interruptible": True,
+#         "earliest_start": 1,
+#         "latest_end": 6
+#     }
 
-    solar_schedule = build_appliance_schedule(
-        start_time=1,
-        appliance=test_appliance,
-        current_load=[0.0] * NUM_SLOTS,
-        prices=[0.10] * NUM_SLOTS,
-        solar_gen=test_solar,
-        baseline=[0.0] * NUM_SLOTS
-    )
+#     test_load = [0.0] * NUM_SLOTS
+#     test_load[2] = 7.0
+#     test_load[4] = 4.0
+#     test_load[5] = 2.0
 
-    print("\nTest 4 - Solar-aware scheduling:")
-    print("Active hours:", active_hours(solar_schedule))
+#     load_schedule = build_appliance_schedule(
+#         start_time=1,
+#         appliance=test_appliance,
+#         current_load=test_load,
+#         prices=[0.10] * NUM_SLOTS,
+#         solar_gen=[0.0] * NUM_SLOTS,
+#         baseline=[0.0] * NUM_SLOTS
+#     )
 
-    assert active_hours(solar_schedule) == [1, 2]
-    print("PASS")
+#     print("\nTest 3 - Load-aware scheduling:")
+#     print("Active hours:", active_hours(load_schedule))
+
+#     assert active_hours(load_schedule) == [1, 3]
+#     print("PASS")
 
 
-    # Test 5: Full load profile and calculations
-    sample_starts = [9, 20, 7, 8, 6, 10, 10]
+#     # Test 4: Solar-aware scheduling
+#     test_solar = [0.0] * NUM_SLOTS
+#     test_solar[2] = 2.0
 
-    violations = validate_schedule(sample_starts)
+#     solar_schedule = build_appliance_schedule(
+#         start_time=1,
+#         appliance=test_appliance,
+#         current_load=[0.0] * NUM_SLOTS,
+#         prices=[0.10] * NUM_SLOTS,
+#         solar_gen=test_solar,
+#         baseline=[0.0] * NUM_SLOTS
+#     )
 
-    assert not violations, f"Unexpected violations: {violations}"
+#     print("\nTest 4 - Solar-aware scheduling:")
+#     print("Active hours:", active_hours(solar_schedule))
 
-    profile = compute_load_profile(sample_starts)
-    cost = compute_energy_cost(sample_starts)
-    peak = compute_peak_load(sample_starts)
+#     assert active_hours(solar_schedule) == [1, 2]
+#     print("PASS")
 
-    print("\nTest 5 - Full Model Integration:")
-    print("Load profile:", [round(v, 2) for v in profile])
-    print(f"Energy cost: £{cost:.4f}")
-    print(f"Peak load: {peak:.2f} kW")
-    print("PASS")
 
-    print("\nAll Decoder Tests Passed!")
+#     # Test 5: Full load profile and calculations
+#     sample_starts = [9, 20, 7, 8, 6, 10, 10]
+
+#     violations = validate_schedule(sample_starts)
+
+#     assert not violations, f"Unexpected violations: {violations}"
+
+#     profile = compute_load_profile(sample_starts)
+#     cost = compute_energy_cost(sample_starts)
+#     peak = compute_peak_load(sample_starts)
+
+#     print("\nTest 5 - Full Model Integration:")
+#     print("Load profile:", [round(v, 2) for v in profile])
+#     print(f"Energy cost: £{cost:.4f}")
+#     print(f"Peak load: {peak:.2f} kW")
+#     print("PASS")
+
+#     print("\nAll Decoder Tests Passed!")
+}

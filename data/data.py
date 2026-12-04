@@ -1,7 +1,8 @@
 NUM_SLOTS        = 24       # number of time slots (1 slot = 1 hour, 00:00 → 23:00)
 PEAK_THRESHOLD_KW = 8.0    # kW — grid demand above this triggers peak penalty
-PENALTY_WEIGHT   = 1_000   # large multiplier applied by GA for constraint violations
-
+WINDOW_PENALTY      = 100      # penalty per window violation
+PEAK_WEIGHT         = 2        # weight of peak load in the fitness
+GRID_CO2_KG_PER_KWH = 0.19323  # grid emission factor
 
 
 APPLIANCES = [
