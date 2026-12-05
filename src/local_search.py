@@ -25,11 +25,13 @@ def generate_neighbors(schedule, bounds, n_neighbors=5):
 
 
 
-def local_search(schedule, bounds, scenario=None, max_iterations=50):
+def local_search(schedule, bounds, scenario=None, max_iterations=50 , ref = None):
     scenario = scenario or DEFAULT_SCENARIO
-    ref = evaluate(baseline_schedule(scenario), scenario)
+    if ref is None:
+        ref = evaluate(baseline_schedule(scenario), scenario)
 
     current_schedule = schedule[:]
+
     current_fitness = evaluate(
         current_schedule, scenario, ref=ref)["fitness"]
 
