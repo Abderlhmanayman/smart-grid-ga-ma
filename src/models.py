@@ -150,9 +150,10 @@ def build_appliance_schedule(
             price_score = 0.0
 
         if PEAK_THRESHOLD_KW > 0:
-            load_score = projected_load / PEAK_THRESHOLD_KW
+            # load score computed by grid load after adding appliance, normalized by peak threshold
+            load_score = grid_after / PEAK_THRESHOLD_KW
         else:
-            load_score = projected_load
+            load_score = grid_after  # if no threshold, just use the grid load as score
 
         return price_score + load_score
 
@@ -167,7 +168,8 @@ def build_appliance_schedule(
 
     return schedule
 
-def compute_load_profile(
+# compute appliances load without baseline
+def compute_shiftable_profile(
     start_times: list[int],
     appliances: list[dict] | None = None,
     prices: list[float] | None = None,
@@ -232,7 +234,7 @@ def compute_energy_cost(start_times: list[int],
     if baseline is None:
         baseline = BASELINE_LOAD
 
-    shiftable = compute_load_profile(
+    shiftable = compute_shiftable_profile(
     start_times,
     appliances,
     prices=prices,
@@ -264,7 +266,7 @@ def compute_peak_load(
     if solar_gen is None:
         solar_gen = SOLAR_GEN
 
-    shiftable = compute_load_profile(
+    shiftable = compute_shiftable_profile(
         start_times,
         appliances,
         prices=prices,
@@ -383,7 +385,7 @@ def validate_schedule(start_times: list[int],
 
 #         assert not violations, f"{scenario_name}: {violations}"
 
-#         profile = compute_load_profile(
+#         profile = compute_shiftable_profile(
 #             starts,
 #             appliances=appliances,
 #             prices=scenario["prices"],
@@ -520,7 +522,7 @@ def validate_schedule(start_times: list[int],
 
 #     assert not violations, f"Unexpected violations: {violations}"
 
-#     profile = compute_load_profile(sample_starts)
+#     profile = compute_shiftable_profile(sample_starts)
 #     cost = compute_energy_cost(sample_starts)
 #     peak = compute_peak_load(sample_starts)
 
