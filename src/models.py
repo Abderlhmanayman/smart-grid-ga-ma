@@ -92,6 +92,7 @@ def build_appliance_schedule(
 
     if not appliance["earliest_start"] <= start_time < latest_end:
         raise ValueError("Start time is outside the allowed window.")
+    # check
 
     if latest_end - start_time < duration:
         raise ValueError("Not enough available slots to complete appliance operation.")
@@ -123,6 +124,7 @@ def build_appliance_schedule(
 
     # Interruptible appliance: the first operating hour is fixed.
     schedule[start_time] = 1
+    # schedule[8] = 1
 
     remaining = duration - 1
     candidate_prices = prices[start_time + 1:latest_end]
@@ -135,6 +137,7 @@ def build_appliance_schedule(
 
         projected_load = existing_load + appliance["power_kw"]
 
+        # suppose solar gen is huge grid_before = grid_after
         grid_before = max(existing_load - solar_gen[hour], 0.0)
 
         grid_after = max(projected_load - solar_gen[hour], 0.0)
@@ -157,8 +160,7 @@ def build_appliance_schedule(
     candidate_hours = range(start_time + 1, latest_end)
 
     # Choose the hours with the lowest scores.
-    best_hours = sorted(
-        candidate_hours, key=calculate_slot_score)[:remaining]
+    best_hours = sorted(candidate_hours, key=calculate_slot_score)[:remaining]
 
     for hour in best_hours:
         schedule[hour] = 1
@@ -272,7 +274,7 @@ def compute_peak_load(
 
     return max(b + s for b, s in zip(baseline, shiftable))
 
-def validate_schedule(start_times: list[int],
+def validate_schedule(start_times: list[int], 
                     appliances: list[dict] | None = None) -> list[str]:
     if appliances is None:
         appliances = APPLIANCES
