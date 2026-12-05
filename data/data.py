@@ -11,9 +11,10 @@ APPLIANCES = [
         "name"           : "Washing Machine",
         "power_kw"       : 2.0,
         "duration_slots" : 2,
-        "interruptible"  : False, # cannot stopped
+        "interruptible"  : False, # cannot be stopped
         "earliest_start" : 8,
         "latest_end"     : 20,
+        "default_start"  : 9,
     },
     {
         "name"           : "EV Charger",
@@ -22,6 +23,7 @@ APPLIANCES = [
         "interruptible"  : True,
         "earliest_start" : 18,
         "latest_end"     : 24,
+        "default_start"  : 20,
     },
     {
         "name"           : "HVAC System",
@@ -30,6 +32,7 @@ APPLIANCES = [
         "interruptible"  : True,
         "earliest_start" : 6,
         "latest_end"     : 22,
+        "default_start"  : 7,
     },
     {
         "name"           : "Dishwasher",
@@ -38,6 +41,7 @@ APPLIANCES = [
         "interruptible"  : False,
         "earliest_start" : 7,
         "latest_end"     : 23,
+        "default_start"  : 8,
     },
     {
         "name"           : "Water Heater",
@@ -46,6 +50,7 @@ APPLIANCES = [
         "interruptible"  : False,
         "earliest_start" : 5,
         "latest_end"     : 9,
+        "default_start"  : 6,
     },
     {
         "name"           : "Cloth Dryer",
@@ -54,6 +59,7 @@ APPLIANCES = [
         "interruptible"  : False,
         "earliest_start" : 8,
         "latest_end"     : 20,
+        "default_start"  : 10,
     },
     {
         "name"           : "Pool Pump",
@@ -62,6 +68,7 @@ APPLIANCES = [
         "interruptible"  : True,
         "earliest_start" : 9,
         "latest_end"     : 17,
+        "default_start"  : 10,
     },
 ]
 

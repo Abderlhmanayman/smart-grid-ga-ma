@@ -11,12 +11,13 @@ from data.data import (
 )
 
 _SECOND_EV = {
-    "name"           : "EV Charger 2  (Second Car)",
+    "name"           : "EV Charger 2 (Second Car)",
     "power_kw"       : 7.4,
     "duration_slots" : 3,
     "interruptible"  : True,
     "earliest_start" : 17,
     "latest_end"     : 24,
+    "default_start"  : 17,
 }
 
 _WINTER_SOLAR = [v * 0.50 for v in SOLAR_GEN]
@@ -128,8 +129,7 @@ def build_appliance_schedule(
 
     remaining = duration - 1
     candidate_prices = prices[start_time + 1:latest_end]
-    
-    max_possible_cost = max(candidate_prices) * appliance["power_kw"]
+    max_possible_cost = max(candidate_prices, default=0.0) * appliance["power_kw"]
 
     def calculate_slot_score(hour: int) -> float:
 
