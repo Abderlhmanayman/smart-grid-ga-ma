@@ -1,11 +1,16 @@
 import random
+import math
+from scipy.stats import qmc
 from src.fitness import DEFAULT_SCENARIO, baseline_schedule, evaluate
+
 
 DEFAULT_PARAMS = {
    "population_size": 50,
    "generations": 100,
    "crossover_probability": 0.8,
    "mutation_probability": 0.1,
+   "init_method": "random",   # "random" or "sobol"
+   
 }
 
 def get_bounds(appliances):
@@ -19,6 +24,22 @@ def get_bounds(appliances):
 
 def random_schedule(bounds):
    return [random.randint(low, high) for low, high in bounds]
+
+def sobol_population(bounds, pop_size, seed=None):
+   d = len(bounds)  # one dimension per appliance
+   sampler = qmc.Sobol(d=d, scramble=True, seed=seed)
+
+   # Sobol بيشتغل أحسن مع عدد نقط = power of 2
+   m = math.ceil(math.log2(pop_size))
+   points = sampler.random_base2(m=m)[:pop_size]  # values in [0, 1)
+
+   population = []
+   for p in points:
+      # map [0,1) -> integer in [low, high]
+      ind = [min(high, low + int(u * (high - low + 1)))
+               for u, (low, high) in zip(p, bounds)]
+      population.append(ind)
+   return population
 
 def tournament(population, scores, size=3):
    # اختار 3 عشوائي وهات أحسن واحد فيهم
@@ -49,7 +70,11 @@ def run_ga(appliances, params=None, seed=None, scenario=None):
    pop_size = params["population_size"]
 
    # Initial population + الـ baseline عشان نقارن بيه
-   population = [random_schedule(bounds) for _ in range(pop_size)]
+   if params["init_method"] == "sobol":
+      population = sobol_population(bounds, pop_size, seed=seed)
+   else:
+      population = [random_schedule(bounds) for _ in range(pop_size)]
+
    population[0] = baseline_schedule(scenario)
 
    best_schedule, best_fitness = None, float("inf")
