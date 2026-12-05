@@ -42,6 +42,7 @@ def run_ga(appliances, params=None, seed=None, scenario=None):
    params = {**DEFAULT_PARAMS, **(params or {})}
    # merge def parameter with users parameters
    scenario = scenario or DEFAULT_SCENARIO
+   ref = evaluate(baseline_schedule(scenario), scenario)
    random.seed(seed)
 
    bounds = get_bounds(appliances)
@@ -55,7 +56,7 @@ def run_ga(appliances, params=None, seed=None, scenario=None):
    history = {"best_fitness": [], "average_fitness": []}
 
    for _ in range(params["generations"]):
-      scores = [evaluate(s, scenario)["fitness"] for s in population]
+      scores = [evaluate(s, scenario, ref=ref)["fitness"] for s in population]
 
       # حدّث أحسن حل
       i = scores.index(min(scores))

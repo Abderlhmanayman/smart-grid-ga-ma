@@ -1,6 +1,6 @@
 import unittest
 from src import models
-from data.data import (PEAK_WEIGHT, WINDOW_PENALTY, GRID_CO2_KG_PER_KWH, W_COST, W_PEAK)
+from data.data import (WINDOW_PENALTY, GRID_CO2_KG_PER_KWH, W_COST, W_PEAK)
 DEFAULT_SCENARIO = models.get_scenario("solar_summer_optimised")
 
 DEFAULT_START = {
@@ -66,10 +66,18 @@ class FitnessTests(unittest.TestCase):
                                 earliest_start=0, latest_end=e, interruptible=False)
                             for name, p, d, e in
                             [("washer", 2, 1, 23), ("EV", 3, 2, 24), ("heater", 2, 1, 24)]])
-        for starts, expected in [([18,18,19], (50,5,60)), ([2,12,3], (4,3,10)),
-                                ([2,10,19], (18,3,24)), ([2,10,4], (10,3,16))]:
+        for starts, expected in [([18,18,19], (50,5,5)), ([2,12,3], (4,3,2)),
+                                    ([2,10,19], (18,3,3)), ([2,10,4], (10,3,3))]:
             r = evaluate(starts, sc)
-            self.assertEqual((r["cost"], r["peak"], r["fitness"]), expected)
+            self.assertEqual((r["cost"], r["peak"], r["peak_grid"]), expected)
+
+        # normalized fitness, relative to the first case
+        ref = evaluate([18, 18, 19], sc)
+        for starts, expected in [([18,18,19], 1.0),
+                                    ([2,12,3], 0.24),    # 0.5*4/50  + 0.5*2/5
+                                    ([2,10,19], 0.48),   # 0.5*18/50 + 0.5*3/5
+                                    ([2,10,4], 0.40)]:   # 0.5*10/50 + 0.5*3/5
+            self.assertAlmostEqual(evaluate(starts, sc, ref)["fitness"], expected)
         self.assertAlmostEqual(evaluate([2,12,3], sc)["co2"], 4 * GRID_CO2_KG_PER_KWH)
 
     def test_interruptible_ev(self):
@@ -96,7 +104,8 @@ class FitnessTests(unittest.TestCase):
         starts[:2] = [7, 23]
         r = evaluate(starts)
         self.assertEqual(r["violations"], 2)
-        self.assertAlmostEqual(r["fitness"], r["cost"] + 2*r["peak"] + 2*WINDOW_PENALTY)
+        r2 = evaluate(starts, ref=r)
+        self.assertAlmostEqual(r2["fitness"], W_COST + W_PEAK + 2 * WINDOW_PENALTY)
 
     def test_invalid_input(self):
         with self.assertRaises(ValueError):
@@ -112,4 +121,4 @@ if __name__ == "__main__":
         starts = baseline_schedule(scenario)
         r = evaluate(starts, scenario)
         print(f"{name} baseline {starts}: Cost={r['cost']:.4f}  Peak={r['peak']:.2f} kW  "
-            f"CO2={r['co2']:.4f} kg  Violations={r['violations']}  Fitness={r['fitness']:.4f}")
+            f"PeakGrid={r['peak_grid']:.2f} kW  CO2={r['co2']:.4f} kg  Violations={r['violations']}")

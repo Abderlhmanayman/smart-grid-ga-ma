@@ -243,7 +243,7 @@ def compute_energy_cost(start_times: list[int],
         total_cost += prices[t] * max(net, 0.0)
     return round(total_cost, 4)
 
-def compute_peak_load(
+def compute_peak_load( 
     start_times: list[int],
     appliances: list[dict] | None = None,
     baseline: list[float] | None = None,
