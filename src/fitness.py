@@ -41,10 +41,10 @@ def evaluate(schedule, scenario=DEFAULT_SCENARIO, ref=None):
     load = [b + s for b, s in zip(base, scheduled)]
     grid = [max(0.0, demand - sun) for demand, sun in zip(load, solar)]
     cost = sum(p * kw for p, kw in zip(prices, grid))
-    peak = max(load)
+    peak_load = max(load)
     peak_grid = max(grid)
     energy = sum(grid)  # one hour per slot
-    result = dict(cost=cost, peak=peak, peak_grid=peak_grid,
+    result = dict(cost=cost, peak=peak_load, peak_grid=peak_grid,
                 violations=violations,
                 co2=energy * GRID_CO2_KG_PER_KWH, grid_kwh=energy,
                 load_kw=load, grid_kw=grid,
