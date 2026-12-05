@@ -9,8 +9,10 @@ DEFAULT_PARAMS = {
    "generations": 100,
    "crossover_probability": 0.8,
    "mutation_probability": 0.1,
+   "tournament_size": 3,
+   "elitism": 2,
    "init_method": "random",   # "random" or "sobol"
-      "seed_baseline": True,   
+   "seed_baseline": True,
 }
 
 def get_bounds(appliances):
@@ -19,8 +21,16 @@ def get_bounds(appliances):
    for a in appliances:
       low = a["earliest_start"]
       high = min(a["latest_end"], 24) - a["duration_slots"]
+      if high < low:
+         raise ValueError(f"[{a['name']}] window is shorter than its duration.")
       bounds.append((low, high))
    return bounds
+
+def check_params(params):
+   if params["tournament_size"] > params["population_size"]:
+      raise ValueError("tournament_size cannot exceed population_size.")
+   if not 0 <= params["elitism"] < params["population_size"]:
+      raise ValueError("elitism must be between 0 and population_size - 1.")
 
 def random_population(bounds, pop_size, rng):
    return [[rng.randint(low, high) for low, high in bounds]
@@ -43,6 +53,7 @@ def sobol_population(bounds, pop_size, seed=None):
    return population
 
 def tournament(population, scores, rng, size=3):
+   # اختار size عشوائي وهات أحسن واحد فيهم
    candidates = rng.sample(range(len(population)), size)
    winner = min(candidates, key=lambda i: scores[i])
    return population[winner][:]
@@ -63,19 +74,20 @@ def mutate(child, bounds, prob, rng):
          child[i] = rng.randint(low, high)
    return child
 
-def run_ga(appliances, params=None, seed=None, scenario=None):
+def run_ga(scenario=None, params=None, seed=None):
    params = {**DEFAULT_PARAMS, **(params or {})}
    # merge default parameter with users parameters
+   check_params(params)
 
    scenario = scenario or DEFAULT_SCENARIO
    ref = evaluate(baseline_schedule(scenario), scenario)
 
    rng = random.Random(seed)
 
-   bounds = get_bounds(appliances)
+   bounds = get_bounds(scenario["appliances"])
    pop_size = params["population_size"]
 
-# Initial population (+ the baseline schedule if seed_baseline).
+   # Initial population (+ the baseline schedule if seed_baseline).
    if params["init_method"] == "sobol":
       population = sobol_population(bounds, pop_size, seed=seed)
    else:
@@ -85,11 +97,12 @@ def run_ga(appliances, params=None, seed=None, scenario=None):
       population[0] = baseline_schedule(scenario)
 
    best_schedule, best_fitness = None, float("inf")
+   # history[g] = state after g generations (index 0 = the initial population)
    history = {"best_fitness": [], "average_fitness": [], "evaluations": []}
    evaluations = 0
    cache = {}        # chromosome (tuple) -> fitness
 
-#  Evaluate fitness of a chromosome, caching results to avoid repeated evaluations.
+   #  Evaluate fitness of a chromosome, caching results to avoid repeated evaluations.
    def fitness_of(s):
       nonlocal evaluations
       key = tuple(s)
@@ -98,8 +111,9 @@ def run_ga(appliances, params=None, seed=None, scenario=None):
          evaluations += 1
       return cache[key]
 
-
-   for _ in range(params["generations"]):
+   # Score a population, update the best solution and the history
+   def record(population):
+      nonlocal best_schedule, best_fitness
       scores = [fitness_of(s) for s in population]
 
       # find the best schedule in the current population
@@ -111,29 +125,26 @@ def run_ga(appliances, params=None, seed=None, scenario=None):
       history["best_fitness"].append(best_fitness)
       history["average_fitness"].append(sum(scores) / pop_size)
       history["evaluations"].append(evaluations)
+      return scores
 
-      # Elitism: أحسن 2 يعدوا زي ما هم
+   for _ in range(params["generations"]):
+      scores = record(population)
+
+      # Elitism: أحسن (elitism) يعدوا زي ما هم
       ranked = sorted(zip(scores, population), key=lambda x: x[0])
-      next_population = [s[:] for _, s in ranked[:2]]
+      next_population = [s[:] for _, s in ranked[:params["elitism"]]]
 
       # كمّل الجيل بـ selection + crossover + mutation
       while len(next_population) < pop_size:
-         a = tournament(population, scores, rng)
-         b = tournament(population, scores, rng)
+         a = tournament(population, scores, rng, params["tournament_size"])
+         b = tournament(population, scores, rng, params["tournament_size"])
          c1, c2 = crossover(a, b, params["crossover_probability"], rng)
          next_population.append(mutate(c1, bounds, params["mutation_probability"], rng))
          if len(next_population) < pop_size:
                next_population.append(mutate(c2, bounds, params["mutation_probability"], rng))
       population = next_population
-   
+
    #  Evaluate the final population to update best_schedule and best_fitness
-   for s in population:
-      f = fitness_of(s)
-      if f < best_fitness:
-         best_fitness, best_schedule = f, s[:]
-   history["best_fitness"][-1] = best_fitness
-   history["evaluations"][-1] = evaluations
+   record(population)
 
    return best_schedule, history
-
-
