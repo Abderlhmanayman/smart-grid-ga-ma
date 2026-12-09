@@ -1,0 +1,6 @@
+scenario,schedules_tried,baseline_fitness,best_fitness,baseline_cost,best_cost,baseline_peak_kw,lowest_peak_kw,schedules_at_lowest_peak,best_schedule
+no_solar_unoptimised,1437480,1.0,0.9786727137,17.419,16.676,8.8,8.8,246830,"Washing Machine=9, EV Charger=20, HVAC System=6, Dishwasher=7, Water Heater=5, Cloth Dryer=13, Pool Pump=9"
+no_solar_optimised,1437480,1.0,0.9786727137,17.419,16.676,8.8,8.8,246830,"Washing Machine=9, EV Charger=20, HVAC System=6, Dishwasher=7, Water Heater=5, Cloth Dryer=13, Pool Pump=9"
+solar_summer_optimised,1437480,1.0,0.9787507798,12.824,12.279,8.8,8.8,302414,"Washing Machine=8, EV Charger=20, HVAC System=6, Dishwasher=7, Water Heater=5, Cloth Dryer=13, Pool Pump=9"
+solar_winter_optimised,1437480,1.0,0.978534517,15.094,14.446,8.8,8.8,290637,"Washing Machine=10, EV Charger=20, HVAC System=6, Dishwasher=7, Water Heater=5, Cloth Dryer=13, Pool Pump=9"
+dual_ev_solar_optimised,7187400,1.0,0.9859071163,19.336,18.791,9.0,9.0,240888,"Washing Machine=8, EV Charger=18, HVAC System=6, Dishwasher=7, Water Heater=5, Cloth Dryer=13, Pool Pump=9, EV Charger 2 (Second Car)=17"
