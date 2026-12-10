@@ -1,202 +1,110 @@
-
 import random
-from src.local_search import local_search
 
+from src.local_search import local_search
 from src.ga import (
     DEFAULT_PARAMS,
+    check_params,
     get_bounds,
-    random_schedule,
+    random_population,
     sobol_population,
     tournament,
     crossover,
-    mutate
+    mutate,
 )
-
-from src.fitness import (
-    DEFAULT_SCENARIO,
-    baseline_schedule,
-    evaluate
-)
+from src.fitness import DEFAULT_SCENARIO, baseline_schedule, evaluate
 
 
 DEFAULT_MA_PARAMS = {
     **DEFAULT_PARAMS,
     "local_search_fraction": 0.2,
-    "local_search_iterations": 10
+    "local_search_iterations": 10,
 }
 
 
-def initialize_population(bounds, pop_size, init_method="random", seed=None, scenario=None):
+def initialize_population(bounds, pop_size, rng, init_method="random",
+                          seed=None, scenario=None, seed_baseline=True):
     scenario = scenario or DEFAULT_SCENARIO
 
     if init_method == "sobol":
         population = sobol_population(bounds, pop_size, seed=seed)
     else:
-        population = [
-            random_schedule(bounds)
-            for _ in range(pop_size)
-        ]
+        population = random_population(bounds, pop_size, rng)
 
-    population[0] = baseline_schedule(scenario)
-
+    if seed_baseline:
+        population[0] = baseline_schedule(scenario)
     return population
 
 
 def evaluate_population(population, scenario, ref):
-    scores = []
-
-    for individual in population:
-        fitness = evaluate(
-            individual,
-            scenario,
-            ref=ref
-        )["fitness"]
-
-        scores.append(fitness)
-
-    return scores
+    return [evaluate(ind, scenario, ref=ref)["fitness"] for ind in population]
 
 
 def select_for_local_search(population, scores, fraction):
-    ranked_indices = sorted(
-        range(len(population)),
-        key=lambda i: scores[i]
-    )
-
+    ranked = sorted(range(len(population)), key=lambda i: scores[i])
     num_selected = max(1, int(len(population) * fraction))
+    return ranked[:num_selected]
 
-    selected_indices = ranked_indices[:num_selected]
 
-    return selected_indices
-
-# use local search
-def improve_population(population, scores, bounds, scenario, ref, params):
-    selected_indices = select_for_local_search(
-        population,
-        scores,
-        params["local_search_fraction"]
-    )
-
-    for i in selected_indices:
-        improved_schedule, improved_fitness = local_search(
-            population[i],
-            bounds,
-            scenario,
+def improve_population(population, scores, bounds, scenario, ref, params, rng):
+    for i in select_for_local_search(population, scores, params["local_search_fraction"]):
+        improved, improved_fitness = local_search(
+            population[i], bounds, scenario,
             max_iterations=params["local_search_iterations"],
-            ref=ref
-        )
-
+            ref=ref, rng=rng)
         if improved_fitness < scores[i]:
-            population[i] = improved_schedule
+            population[i] = improved
             scores[i] = improved_fitness
-
     return population, scores
 
 
-def run_ma(appliances, params=None, seed=None, scenario=None):
+def run_ma(scenario=None, params=None, seed=None):
     params = {**DEFAULT_MA_PARAMS, **(params or {})}
+    check_params(params)
+
     scenario = scenario or DEFAULT_SCENARIO
+    rng = random.Random(seed)
 
-    random.seed(seed)
-
-    bounds = get_bounds(appliances)
-
+    bounds = get_bounds(scenario["appliances"])
+    pop_size = params["population_size"]
     ref = evaluate(baseline_schedule(scenario), scenario)
 
     population = initialize_population(
-        bounds,
-        params["population_size"],
-        params["init_method"],
-        seed,
-        scenario
-    )
+        bounds, pop_size, rng, params["init_method"], seed, scenario,
+        params["seed_baseline"])
+    scores = evaluate_population(population, scenario, ref)
 
-    best_schedule = None
-    best_fitness = float("inf")
+    best_fitness = min(scores)
+    best_schedule = population[scores.index(best_fitness)][:]
 
-    history = {
-        "best_fitness": [],
-        "average_fitness": []
-    }
+    history = {"best_fitness": [best_fitness],
+               "average_fitness": [sum(scores) / pop_size]}
 
-    for generation in range(params["generations"]):
-
-        scores = evaluate_population(population, scenario, ref)
-
-        current_best_index = scores.index(min(scores))
-
-        if scores[current_best_index] < best_fitness:
-            best_fitness = scores[current_best_index]
-            best_schedule = population[current_best_index][:]
-
+    for _ in range(params["generations"]):
         # Elitism
-        ranked = sorted(
-            zip(scores, population),
-            key=lambda x: x[0]
-        )
+        ranked = sorted(zip(scores, population), key=lambda x: x[0])
+        next_population = [s[:] for _, s in ranked[:params["elitism"]]]
 
-        next_population = [
-            schedule[:]
-            for _, schedule in ranked[:2]
-        ]
+        # Selection, crossover, mutation
+        while len(next_population) < pop_size:
+            a = tournament(population, scores, rng, params["tournament_size"])
+            b = tournament(population, scores, rng, params["tournament_size"])
+            c1, c2 = crossover(a, b, params["crossover_probability"], rng)
+            next_population.append(mutate(c1, bounds, params["mutation_probability"], rng))
+            if len(next_population) < pop_size:
+                next_population.append(mutate(c2, bounds, params["mutation_probability"], rng))
 
-        # Selection, Crossover and Mutation
-        while len(next_population) < params["population_size"]:
-
-            parent_a = tournament(population, scores)
-            parent_b = tournament(population, scores)
-
-            child1, child2 = crossover(
-                parent_a,
-                parent_b,
-                params["crossover_probability"]
-            )
-
-            child1 = mutate(
-                child1,
-                bounds,
-                params["mutation_probability"]
-            )
-
-            child2 = mutate(
-                child2,
-                bounds,
-                params["mutation_probability"]
-            )
-
-            next_population.append(child1)
-
-            if len(next_population) < params["population_size"]:
-                next_population.append(child2)
-
-        # Evaluate Offspring
-        offspring_scores = evaluate_population(
-            next_population,
-            scenario,
-            ref
-        )
-
-        # Local Search
-        next_population, offspring_scores = improve_population(
-            next_population,
-            offspring_scores,
-            bounds,
-            scenario,
-            ref,
-            params
-        )
-
-        offspring_best_index = offspring_scores.index(min(offspring_scores))
-        
-        if offspring_scores[offspring_best_index] < best_fitness:
-            best_fitness = offspring_scores[offspring_best_index]
-            best_schedule = next_population[offspring_best_index][:]
-
-            history["best_fitness"].append(best_fitness)
-            history["average_fitness"].append(
-                sum(scores) / len(scores)
-            )
-        
+        # Evaluate offspring, then local search
+        scores = evaluate_population(next_population, scenario, ref)
+        next_population, scores = improve_population(
+            next_population, scores, bounds, scenario, ref, params, rng)
         population = next_population
+
+        i = scores.index(min(scores))
+        if scores[i] < best_fitness:
+            best_fitness = scores[i]
+            best_schedule = population[i][:]
+
+        history["best_fitness"].append(best_fitness)
+        history["average_fitness"].append(sum(scores) / pop_size)
 
     return best_schedule, history
