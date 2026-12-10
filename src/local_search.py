@@ -5,16 +5,12 @@ from src.fitness import evaluate, baseline_schedule, DEFAULT_SCENARIO
 
 
 def generate_neighbors(schedule, bounds):
-    """
-    Generate all valid neighbors by moving one appliance
-    start time one hour earlier or later.
-    """
     possible_neighbors = []
 
     for i in range(len(schedule)):
         low, high = bounds[i]
 
-        for direction in [-1, 1]:
+        for direction in (-2, -1, 1, 2):
             new_start = schedule[i] + direction
 
             if low <= new_start <= high:

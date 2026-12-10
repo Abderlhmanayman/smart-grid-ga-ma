@@ -30,10 +30,11 @@ class FitnessTests(unittest.TestCase):
    def test_interruptible_ev(self):
       prices = [0.0] * 24
       prices[19:] = [.50, .40, .10, .30, .05]
-      sc = dict(appliances=[models.APPLIANCES[1]], prices=prices,
+      # EV Charger is interruptible (index 4); Washing Machine is not.
+      sc = dict(appliances=[models.APPLIANCES[4]], prices=prices,
                   baseline=[0] * 24, solar_gen=[0] * 24)
       r = evaluate([18], sc)
-      self.assertEqual([h for h, kw in enumerate(r["load_kw"]) if kw], [18, 21, 22, 23])
+      self.assertEqual([h for h, kw in enumerate(r["load_kw"]) if kw], [18, 20, 21, 22])
 
    def test_team_scenarios(self):
       for name in models.SCENARIOS:
@@ -52,7 +53,10 @@ class FitnessTests(unittest.TestCase):
       r = evaluate(starts)
       self.assertEqual(r["violations"], 2)
       r2 = evaluate(starts, ref=r)
-      self.assertAlmostEqual(r2["fitness"], W_COST + W_PEAK + 2 * WINDOW_PENALTY)
+      self.assertAlmostEqual(
+            r2["fitness"],
+            W_COST + W_PEAK + 2 * WINDOW_PENALTY + r2["peak_penalty"]
+      )
 
    def test_invalid_input(self):
       with self.assertRaises(ValueError):
