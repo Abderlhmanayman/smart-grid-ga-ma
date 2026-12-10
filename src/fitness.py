@@ -1,5 +1,5 @@
 from src import models
-from data.data import (WINDOW_PENALTY, GRID_CO2_KG_PER_KWH, W_COST, W_PEAK)
+from data.data import (WINDOW_PENALTY, GRID_CO2_KG_PER_KWH, W_COST, W_PEAK , PEAK_PENALTY)
 DEFAULT_SCENARIO = models.get_scenario("solar_summer_optimised")
 
 # DEFAULT_START = {
@@ -42,17 +42,38 @@ def evaluate(schedule, scenario=DEFAULT_SCENARIO, ref=None):
     cost = sum(p * kw for p, kw in zip(prices, grid))
     peak_load = max(load)
     peak_grid = max(grid)
+    peak_excess = max(
+        0.0,
+        peak_grid - models.PEAK_THRESHOLD_KW
+    )
+
+    peak_penalty = (
+        PEAK_PENALTY
+        * peak_excess
+        / max(models.PEAK_THRESHOLD_KW, 1e-9)
+    )
+
     energy = sum(grid)  # one hour per slot
-    result = dict(cost=cost, peak=peak_load, peak_grid=peak_grid,
-                violations=violations,
-                co2=energy * GRID_CO2_KG_PER_KWH, grid_kwh=energy,
-                load_kw=load, grid_kw=grid,
-                grid_peak_excess_kw=max(0.0, peak_grid - models.PEAK_THRESHOLD_KW))
+    result = dict(
+        cost=cost,
+        peak=peak_load,
+        peak_grid=peak_grid,
+        violations=violations,
+        peak_excess_kw=peak_excess,
+        peak_penalty=peak_penalty,
+        co2=energy * GRID_CO2_KG_PER_KWH,
+        grid_kwh=energy,
+        load_kw=load,
+        grid_kw=grid,
+        grid_peak_excess_kw=peak_excess
+    )
     if ref is not None:
-        # Normalize fitness to reference values, so that different scenarios can be compared.
-        result["fitness"] = (W_COST * cost / max(ref["cost"], 1e-9)
-                             + W_PEAK * peak_grid / max(ref["peak_grid"], 1e-9)
-                             + WINDOW_PENALTY * violations)
+        result["fitness"] = (
+            W_COST * cost / max(ref["cost"], 1e-9)
+            + W_PEAK * peak_grid / max(ref["peak_grid"], 1e-9)
+            + WINDOW_PENALTY * violations
+            + peak_penalty
+        )
     # fitness is only computed when a reference (the baseline result) is passed    
     return result
 

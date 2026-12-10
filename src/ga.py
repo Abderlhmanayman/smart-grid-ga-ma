@@ -146,5 +146,5 @@ def run_ga(scenario=None, params=None, seed=None):
 
    #  Evaluate the final population to update best_schedule and best_fitness
    record(population)
-
+   history["total_evaluations"] = evaluations
    return best_schedule, history

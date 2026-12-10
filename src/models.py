@@ -15,9 +15,9 @@ _SECOND_EV = {
     "power_kw"       : 7.4,
     "duration_slots" : 3,
     "interruptible"  : True,
-    "earliest_start" : 17,
-    "latest_end"     : 24,
-    "default_start"  : 17,
+    "earliest_start" : 8,
+    "latest_end"     : 23,
+    "default_start"  : 18,
 }
 
 _WINTER_SOLAR = [v * 0.50 for v in SOLAR_GEN]
@@ -273,7 +273,12 @@ def compute_peak_load(
         baseline=baseline,
     )
 
-    return max(b + s for b, s in zip(baseline, shiftable))
+    grid_load = [
+        max(b + s - solar, 0.0)
+        for b, s, solar in zip(baseline, shiftable, solar_gen)
+    ]
+
+    return max(grid_load)
 
 def validate_schedule(start_times: list[int], 
                     appliances: list[dict] | None = None) -> list[str]:
@@ -304,4 +309,3 @@ def validate_schedule(start_times: list[int],
                 f"before latest_end={appl['latest_end']}"
             )
     return violations
-
