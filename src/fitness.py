@@ -1,4 +1,3 @@
-import unittest
 from src import models
 from data.data import (WINDOW_PENALTY, GRID_CO2_KG_PER_KWH, W_COST, W_PEAK)
 DEFAULT_SCENARIO = models.get_scenario("solar_summer_optimised")
