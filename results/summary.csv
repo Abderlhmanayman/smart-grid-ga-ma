@@ -1,5 +1,5 @@
 scenario,algorithm,generations,runs,fitness_mean,fitness_std,fitness_best,cost_mean,co2_mean,time_mean_sec,fitness_improvement_pct,cost_improvement_pct
-no_solar_unoptimised,Baseline,,1,65.2222,0,65.2222,27.3765,17.439,0,0,0
+no_solar_unoptimi1sed,Baseline,,1,65.2222,0,65.2222,27.3765,17.439,0,0,0
 no_solar_unoptimised,GA,10,30,0.5217,0.0047,0.5155,12.8522,17.439,0.1318,99.2,53.05
 no_solar_unoptimised,MA,10,30,0.517,0.0026,0.5147,12.6825,17.439,1.1163,99.21,53.67
 no_solar_unoptimised,GA,20,30,0.5178,0.0025,0.5155,12.6902,17.439,0.367,99.21,53.65
