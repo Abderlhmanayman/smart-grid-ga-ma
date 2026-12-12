@@ -1,0 +1,25 @@
+test_interruptible_ev (tests.test_fitness.FitnessTests.test_interruptible_ev) ... ok
+test_invalid_input (tests.test_fitness.FitnessTests.test_invalid_input) ... ok
+test_plan_examples (tests.test_fitness.FitnessTests.test_plan_examples) ... ok
+test_team_scenarios (tests.test_fitness.FitnessTests.test_team_scenarios) ... ok
+test_windows (tests.test_fitness.FitnessTests.test_windows) ... ok
+test_all_scenarios (tests.test_gui_engine.GuiTests.test_all_scenarios) ... ok
+test_custom (tests.test_gui_engine.GuiTests.test_custom) ... ok
+test_enabled_filter_order_and_no_mutation (tests.test_gui_engine.GuiTests.test_enabled_filter_order_and_no_mutation) ... ok
+test_fixed_only (tests.test_gui_engine.GuiTests.test_fixed_only) ... ok
+test_invalid (tests.test_gui_engine.GuiTests.test_invalid) ... ok
+test_single_shiftable_appliance (tests.test_gui_engine.GuiTests.test_single_shiftable_appliance) ... ok
+test_subset_real_load (tests.test_gui_engine.GuiTests.test_subset_real_load) ... ok
+test_zero_enabled (tests.test_gui_engine.GuiTests.test_zero_enabled) ... ok
+test_local_search_never_worsens (tests.test_ma.MemeticTests.test_local_search_never_worsens) ... ok
+test_neighbors_use_project_shift_range (tests.test_ma.MemeticTests.test_neighbors_use_project_shift_range) ... ok
+test_run_ma_beats_or_matches_baseline (tests.test_ma.MemeticTests.test_run_ma_beats_or_matches_baseline) ... ok
+test_same_seed_same_result (tests.test_ma.MemeticTests.test_same_seed_same_result) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.156s
+
+OK
+
+Python compilation: passed.
+Streamlit installation unavailable; browser/widget acceptance tests not executed.
