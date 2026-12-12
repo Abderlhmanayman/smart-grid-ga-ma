@@ -95,13 +95,17 @@ def summarize(rows, scenario_name, name, generations, base):
     mine = [r for r in rows if r["scenario"] == scenario_name
             and r["algorithm"] == name and r["generations"] == generations]
     fits = [r["fitness"] for r in mine]
+    peak_mean = statistics.mean(r["peak_grid"] for r in mine)
     fit_mean = statistics.mean(fits)
     cost_mean = statistics.mean(r["cost"] for r in mine)
+
     return {"scenario": scenario_name, "algorithm": name, "generations": generations,
             "runs": len(mine),
             "fitness_mean": round(fit_mean, 4),
             "fitness_std": round(statistics.stdev(fits), 4),
             "fitness_best": round(min(fits), 4),
+            "peak_grid_mean": round(peak_mean, 4),
+            "peak_grid_std": round(statistics.stdev(r["peak_grid"] for r in mine), 4),
             "cost_mean": round(cost_mean, 4),
             "co2_mean": round(statistics.mean(r["co2"] for r in mine), 4),
             "time_mean_sec": round(statistics.mean(r["time_sec"] for r in mine), 4),

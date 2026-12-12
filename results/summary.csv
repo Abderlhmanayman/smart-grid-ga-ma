@@ -1,4 +1,14 @@
 scenario,algorithm,generations,runs,fitness_mean,fitness_std,fitness_best,cost_mean,co2_mean,time_mean_sec,fitness_improvement_pct,cost_improvement_pct
+no_solar_unoptimi1sed,Baseline,,1,65.2222,0,65.2222,27.3765,17.439,0,0,0
+no_solar_unoptimised,GA,10,30,0.5217,0.0047,0.5155,12.8522,17.439,0.1318,99.2,53.05
+no_solar_unoptimised,MA,10,30,0.517,0.0026,0.5147,12.6825,17.439,1.1163,99.21,53.67
+no_solar_unoptimised,GA,20,30,0.5178,0.0025,0.5155,12.6902,17.439,0.367,99.21,53.65
+no_solar_unoptimised,MA,20,30,0.5157,0.0009,0.5144,12.617,17.439,1.2356,99.21,53.91
+no_solar_unoptimised,GA,50,30,0.5161,0.0014,0.5142,12.6325,17.439,0.5419,99.21,53.86
+no_solar_unoptimised,MA,50,30,0.5154,0.0007,0.5138,12.6002,17.439,1.65,99.21,53.97
+no_solar_unoptimised,GA,100,30,0.5156,0.0011,0.5138,12.6145,17.439,0.8865,99.21,53.92
+no_solar_unoptimised,MA,100,30,0.5152,0.0007,0.5138,12.5912,17.439,1.8481,99.21,54.01
+
 no_solar_unoptimised,Baseline,,1,65.2222,0,65.2222,27.3765,17.439,0,0,0
 no_solar_unoptimised,GA,10,30,0.5217,0.0047,0.5155,12.8522,17.439,0.0173,99.2,53.05
 no_solar_unoptimised,MA,10,30,0.5164,0.0012,0.5147,12.6527,17.439,0.1054,99.21,53.78
@@ -8,6 +18,7 @@ no_solar_unoptimised,GA,50,30,0.5161,0.0014,0.5142,12.6317,17.439,0.0544,99.21,5
 no_solar_unoptimised,MA,50,30,0.5154,0.0007,0.5138,12.6063,17.439,0.1462,99.21,53.95
 no_solar_unoptimised,GA,100,30,0.5156,0.0011,0.5138,12.6145,17.439,0.0882,99.21,53.92
 no_solar_unoptimised,MA,100,30,0.5153,0.0006,0.5138,12.5973,17.439,0.186,99.21,53.98
+
 no_solar_optimised,Baseline,,1,65.2222,0,65.2222,27.3765,17.439,0,0,0
 no_solar_optimised,GA,10,30,0.5217,0.0047,0.5155,12.8522,17.439,0.017,99.2,53.05
 no_solar_optimised,MA,10,30,0.5164,0.0012,0.5147,12.6527,17.439,0.1052,99.21,53.78
