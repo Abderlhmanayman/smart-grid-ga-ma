@@ -67,13 +67,14 @@ def load_run_ma():
 
 def run_once(name, fn, scenario_name, scenario, params, seed, ref):
     start = time.perf_counter()
-    best_schedule, _history = fn(scenario, params, seed)
+    best_schedule, history = fn(scenario, params, seed)
     elapsed = time.perf_counter() - start
     r = evaluate(best_schedule, scenario, ref=ref)
     return {"scenario": scenario_name, "algorithm": name,
             "generations": params["generations"], "seed": seed,
             "fitness": r["fitness"], "cost": r["cost"], "peak_grid": r["peak_grid"],
-            "co2": r["co2"], "time_sec": round(elapsed, 4)}
+            "co2": r["co2"], "time_sec": round(elapsed, 4),
+            "evaluations": history["total_evaluations"]}
 
 
 def baseline_row(scenario_name, scenario, ref):
@@ -81,7 +82,8 @@ def baseline_row(scenario_name, scenario, ref):
     r = evaluate(baseline_schedule(scenario), scenario, ref=ref)
     return {"scenario": scenario_name, "algorithm": "Baseline", "generations": "",
             "seed": "", "fitness": r["fitness"], "cost": r["cost"],
-            "peak_grid": r["peak_grid"], "co2": r["co2"], "time_sec": 0}
+            "peak_grid": r["peak_grid"], "co2": r["co2"], "time_sec": 0,
+            "evaluations": ""}
 
 
 def improvement_pct(baseline_value, value):
@@ -186,7 +188,7 @@ if __name__ == "__main__":
             params = {**PARAMS, "generations": generations}
             for name, fn in algorithms.items():
                 rows += [run_once(name, fn, scenario_name, scenario, params, seed, ref)
-                         for seed in range(N_SEEDS)]
+                        for seed in range(N_SEEDS)]
                 print(f"[{scenario_name}] {name}, {generations} generations: done")
 
         summary.append(baseline_summary(scenario_name, base))
@@ -202,140 +204,3 @@ if __name__ == "__main__":
     if tuning_rows:
         save_csv("results/tuning.csv", tuning_rows)
 
-
-# scenario = models.get_scenario("solar_summer_optimised")
-# starts = fitness.baseline_schedule(scenario)
-
-# peak_model = models.compute_peak_load(
-#     starts,
-#     appliances=scenario["appliances"],
-#     baseline=scenario["baseline"],
-#     prices=scenario["prices"],
-#     solar_gen=scenario["solar_gen"]
-# )
-
-# peak_fitness = fitness.evaluate(starts, scenario)["peak_grid"]
-
-# print("Models Peak:", peak_model)
-# print("Fitness Peak:", peak_fitness)
-# print("Difference:", abs(peak_model - peak_fitness))
-
-
-# scenario = models.get_scenario("solar_summer_optimised")
-
-# baseline = fitness.baseline_schedule(scenario)
-# ref = fitness.evaluate(baseline, scenario)
-
-# result = fitness.evaluate(baseline, scenario, ref=ref)
-
-# print("Peak Grid:", result["peak_grid"])
-# print("Peak Excess:", result["peak_excess_kw"])
-# print("Peak Penalty:", result["peak_penalty"])
-# print("Fitness:", result["fitness"])
-
-
-# scenario = models.get_scenario("solar_summer_optimised")
-
-# base_only_peak = max(
-#     max(b - s, 0.0)
-#     for b, s in zip(
-#         scenario["baseline"],
-#         scenario["solar_gen"]
-#     )
-# )
-
-# print("Minimum possible grid peak from base load:", base_only_peak)
-# print("Required threshold:", models.PEAK_THRESHOLD_KW)
-
-
-# scenario = models.get_scenario("solar_summer_optimised")
-# bounds = ga.get_bounds(scenario["appliances"])
-
-# schedule = fitness.baseline_schedule(scenario)
-
-# neighbors = local_search.generate_neighbors(
-#     schedule,
-#     bounds
-# )
-
-# print("Original schedule:", schedule)
-# print("Number of neighbors:", len(neighbors))
-# print("First 5 neighbors:", neighbors[:5])
-
-
-
-# from src.ma import run_ma
-
-# scenario = models.get_scenario("solar_summer_optimised")
-
-# params = {
-#     "population_size": 50,
-#     "generations": 10,
-#     "local_search_fraction": 0.2,
-#     "local_search_iterations": 10,
-# }
-
-# best_schedule, history = run_ma(
-#     scenario=scenario,
-#     params=params,
-#     seed=42,
-# )
-
-# print("Best Schedule:", best_schedule)
-# print("Best Fitness:", history["best_fitness"][-1])
-# print("Total Evaluations:", history["total_evaluations"])
-# print("Evaluations per Generation:", history["evaluations"])
-# result = fitness.evaluate(
-#     best_schedule,
-#     scenario,
-#     ref=fitness.evaluate(
-#         fitness.baseline_schedule(scenario),
-# #         scenario
-# #     )
-# # )
-
-# print("Cost:", result["cost"])
-# print("Peak Grid:", result["peak_grid"])
-# print("Peak Excess:", result["peak_excess_kw"])
-# print("Peak Penalty:", result["peak_penalty"])
-# print("Violations:", result["violations"])
-
-
-# from src.ga import run_ga
-
-# scenario = models.get_scenario("solar_summer_optimised")
-
-# params = {
-#     "population_size": 50,
-#     "generations": 10,
-# }
-
-# best_schedule_ga, history_ga = run_ga(
-#     scenario=scenario,
-#     params=params,
-#     seed=42,
-# )
-
-# print("Best Schedule:", best_schedule_ga)
-# print("Best Fitness:", history_ga["best_fitness"][-1])
-# print("Total Evaluations:", history_ga["total_evaluations"])
-# print("Evaluations per Generation:", history_ga["evaluations"])
-
-# scenario = models.get_scenario("solar_summer_optimised")
-
-# ref = fitness.evaluate(
-#     fitness.baseline_schedule(scenario),
-#     scenario
-# )
-
-# ga_result = fitness.evaluate(
-#     best_schedule_ga,
-#     scenario,
-#     ref=ref
-# )
-
-# print("GA Cost:", ga_result["cost"])
-# print("GA Peak Grid:", ga_result["peak_grid"])
-# print("GA Peak Excess:", ga_result["peak_excess_kw"])
-# print("GA Peak Penalty:", ga_result["peak_penalty"])
-# print("GA Violations:", ga_result["violations"])
