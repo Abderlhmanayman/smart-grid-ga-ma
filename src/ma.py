@@ -1,8 +1,5 @@
-
 import random
-
 from src.local_search import local_search
-
 from src.ga import (
     DEFAULT_PARAMS,
     check_params,
@@ -11,22 +8,17 @@ from src.ga import (
     sobol_population,
     tournament,
     crossover,
-    mutate,
-)
+    mutate,)
 
 from src.fitness import (
     DEFAULT_SCENARIO,
     baseline_schedule,
-    evaluate,
-)
-
+    evaluate,)
 
 DEFAULT_MA_PARAMS = {
     **DEFAULT_PARAMS,
     "local_search_fraction": 0.2,
-    "local_search_iterations": 10,
-}
-
+    "local_search_iterations": 10,}
 
 def initialize_population(
     bounds,
@@ -35,57 +27,35 @@ def initialize_population(
     init_method="random",
     seed=None,
     scenario=None,
-    seed_baseline=True
-):
+    seed_baseline=True):
     scenario = scenario or DEFAULT_SCENARIO
-
     if init_method == "sobol":
         population = sobol_population(
-            bounds, pop_size, seed=seed
-        )
+            bounds, pop_size, seed=seed)
     else:
         population = random_population(
-            bounds, pop_size, rng
-        )
-
+            bounds, pop_size, rng)
     if seed_baseline:
         population[0] = baseline_schedule(scenario)
-
     return population
-
 
 def evaluate_population(
     population,
     scenario,
     ref,
     fitness_cache,
-    evaluation_counter
-):
-    """
-    Evaluate population using a shared cache.
-    Only new schedules are actually evaluated.
-    """
-
+    evaluation_counter):
     scores = []
-
     for individual in population:
-
         key = tuple(individual)
-
         if key not in fitness_cache:
-
             fitness_cache[key] = evaluate(
                 individual,
                 scenario,
-                ref=ref
-            )["fitness"]
-
+                ref=ref)["fitness"]
             evaluation_counter[0] += 1
-
         scores.append(fitness_cache[key])
-
     return scores
-
 
 def select_for_local_search(
     population,
@@ -103,7 +73,6 @@ def select_for_local_search(
     )
 
     return ranked[:num_selected]
-
 
 def improve_population(
     population,
@@ -145,28 +114,14 @@ def improve_population(
 
     return population, scores
 
-
 def run_ma(
     scenario=None,
     params=None,
-    seed=None
-):
-    """
-    Run the Memetic Algorithm.
+    seed=None):
 
-    Combines Genetic Algorithm operations with
-    local search and shared fitness caching.
-    """
-
-    params = {
-        **DEFAULT_MA_PARAMS,
-        **(params or {})
-    }
-
+    params = {**DEFAULT_MA_PARAMS,**(params or {})}
     check_params(params)
-
     scenario = scenario or DEFAULT_SCENARIO
-
     rng = random.Random(seed)
 
     bounds = get_bounds(scenario["appliances"])
@@ -202,10 +157,7 @@ def run_ma(
     )
 
     best_fitness = min(scores)
-
-    best_schedule = population[
-        scores.index(best_fitness)
-    ][:]
+    best_schedule = population[scores.index(best_fitness)][:]
 
     # History
     history = {
@@ -266,15 +218,12 @@ def run_ma(
             )
 
             if len(next_population) < pop_size:
-
                 next_population.append(
                     mutate(
                         child2,
                         bounds,
                         params["mutation_probability"],
-                        rng
-                    )
-                )
+                        rng))
 
         # Evaluate offspring using shared cache
         scores = evaluate_population(
@@ -282,8 +231,7 @@ def run_ma(
             scenario,
             ref,
             fitness_cache,
-            evaluation_counter
-        )
+            evaluation_counter)
 
         # Apply local search
         next_population, scores = improve_population(
@@ -295,9 +243,7 @@ def run_ma(
             params,
             rng,
             fitness_cache,
-            evaluation_counter
-        )
-
+            evaluation_counter)
         population = next_population
 
         # Update best solution
@@ -308,18 +254,9 @@ def run_ma(
             best_schedule = population[i][:]
 
         # Record generation results
-        history["best_fitness"].append(
-            best_fitness
-        )
-
-        history["average_fitness"].append(
-            sum(scores) / pop_size
-        )
-
-        history["evaluations"].append(
-            evaluation_counter[0]
-        )
-
-    history["total_evaluations"] = evaluation_counter[0]
+        history["best_fitness"].append(best_fitness)
+        history["average_fitness"].append(sum(scores) / pop_size)
+        history["evaluations"].append(evaluation_counter[0])
+        history["total_evaluations"] = evaluation_counter[0]
 
     return best_schedule, history

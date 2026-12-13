@@ -2,11 +2,6 @@ from src import models
 from data.data import (WINDOW_PENALTY, GRID_CO2_KG_PER_KWH, W_COST, W_PEAK , PEAK_PENALTY)
 DEFAULT_SCENARIO = models.get_scenario("solar_summer_optimised")
 
-# DEFAULT_START = {
-#     "Washing Machine": 9, "EV Charger": 20, "HVAC System": 7,
-#     "Dishwasher": 8, "Water Heater": 6, "Cloth Dryer": 10,
-#     "Pool Pump": 10, "EV Charger 2 (Second Car)": 17,
-# }
 
 def baseline_schedule(scenario=DEFAULT_SCENARIO):
     """Reference first operating hours, in scenario order."""
@@ -48,9 +43,7 @@ def evaluate(schedule, scenario=DEFAULT_SCENARIO, ref=None):
     )
 
     peak_penalty = (
-        PEAK_PENALTY
-        * peak_excess
-        / max(models.PEAK_THRESHOLD_KW, 1e-9)
+        PEAK_PENALTY * peak_excess / max(models.PEAK_THRESHOLD_KW, 1e-9)
     )
 
     energy = sum(grid)  # one hour per slot

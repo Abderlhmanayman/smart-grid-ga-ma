@@ -1,26 +1,21 @@
-
 import random
 
 from src.fitness import evaluate, baseline_schedule, DEFAULT_SCENARIO
 
-
 def generate_neighbors(schedule, bounds):
     possible_neighbors = []
-
     for i in range(len(schedule)):
         low, high = bounds[i]
-
         for direction in (-2, -1, 1, 2):
             new_start = schedule[i] + direction
-
             if low <= new_start <= high:
                 neighbor = schedule[:]
                 neighbor[i] = new_start
                 possible_neighbors.append(neighbor)
-
     return possible_neighbors
 
-
+# Local Search Algorithm using Lamarckian Approach
+# replaces the current solution with the best neighbor found
 def local_search(
     schedule,
     bounds,
@@ -81,7 +76,6 @@ def local_search(
         current_fitness = best_neighbor_fitness
 
     return current_schedule, current_fitness
-
 
 if __name__ == "__main__":
 

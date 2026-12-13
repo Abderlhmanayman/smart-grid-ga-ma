@@ -62,7 +62,7 @@ def tournament(population, scores, rng, size=3):
 def crossover(parent_a, parent_b, prob, rng):
    if rng.random() < prob:
       cut = rng.randrange(1, len(parent_a))
-      return parent_a[:cut] + parent_b[cut:], parent_b[:cut] + parent_a[cut:]
+      return parent_a[  :cut] + parent_b[cut:  ], parent_b[:cut] + parent_a[cut:]
    return parent_a[:], parent_b[:]
 
 # CHROMOSOME = list[int]  # list of start times (GENES) for each appliance
@@ -71,6 +71,7 @@ def crossover(parent_a, parent_b, prob, rng):
 def mutate(child, bounds, prob, rng):
    for i, (low, high) in enumerate(bounds):
       if rng.random() < prob:
+         # if rng < 0.1 
          child[i] = rng.randint(low, high)
    return child
 
