@@ -1,6 +1,6 @@
 
 import csv
-import inspect
+# import inspect
 import os
 import random
 import statistics
@@ -8,11 +8,12 @@ import sys
 import time
 
 from src import fitness, local_search
-import src.ga as ga
+# import src.ga as ga
 from src import models
 from src.fitness import baseline_schedule, evaluate
 from src.ga import run_ga
 
+from src.ma import run_ma
 QUICK = "quick" in sys.argv
 TUNE = "tune" in sys.argv
 
@@ -32,37 +33,31 @@ PARAMS = {
 SCENARIOS = {name: models.get_scenario(name) for name in models.SCENARIOS}
 
 
-def with_default_rng(fn, rng_position):
-    """Call fn(...) and add the global `random` module if no rng was passed."""
-    def wrapper(*args):
-        if len(args) == rng_position:
-            args = args + (random,)
-        return fn(*args)
-    return wrapper
 
 
-def load_run_ma():
-    """Import src/ma.py without editing it (it expects helpers that ga.py lacks)."""
-    names = ("tournament", "crossover", "mutate")
-    original = {n: getattr(ga, n) for n in names}
-    ga.tournament = with_default_rng(original["tournament"], 2)
-    ga.crossover = with_default_rng(original["crossover"], 3)
-    ga.mutate = with_default_rng(original["mutate"], 3)
-    ga.random_schedule = lambda bounds: [random.randint(lo, hi) for lo, hi in bounds]
-    try:
-        from src.ma import run_ma
-    except ImportError as error:
-        print("MA not loaded:", error)
-        return None
-    finally:  # put the GA module back exactly as it was
-        for n in names:
-            setattr(ga, n, original[n])
-        del ga.random_schedule
 
-    if "appliances" in inspect.signature(run_ma).parameters:  # old interface
-        return lambda scenario, params, seed: run_ma(
-            scenario["appliances"], params, seed, scenario)
-    return run_ma
+# def load_run_ma():
+#     """Import src/ma.py without editing it (it expects helpers that ga.py lacks)."""
+#     names = ("tournament", "crossover", "mutate")
+#     original = {n: getattr(ga, n) for n in names}
+    # ga.tournament = with_default_rng(original["tournament"], 2)
+    # ga.crossover = with_default_rng(original["crossover"], 3)
+    # ga.mutate = with_default_rng(original["mutate"], 3)
+    # ga.random_schedule = lambda bounds: [random.randint(lo, hi) for lo, hi in bounds]
+    # try:
+    #     from src.ma import run_ma
+    # except ImportError as error:
+    #     print("MA not loaded:", error)
+    #     return None
+    # finally:  # put the GA module back exactly as it was
+    #     for n in names:
+    #         setattr(ga, n, original[n])
+    #     del ga.random_schedule
+
+    # if "appliances" in inspect.signature(run_ma).parameters:  # old interface
+    #     return lambda scenario, params, seed: run_ma(
+    #         scenario["appliances"], params, seed, scenario)
+    # return run_ma
 
 
 def run_once(name, fn, scenario_name, scenario, params, seed, ref):
@@ -78,7 +73,6 @@ def run_once(name, fn, scenario_name, scenario, params, seed, ref):
 
 
 def baseline_row(scenario_name, scenario, ref):
-    """The reference schedule (the appliances' default start times)."""
     r = evaluate(baseline_schedule(scenario), scenario, ref=ref)
     return {"scenario": scenario_name, "algorithm": "Baseline", "generations": "",
             "seed": "", "fitness": r["fitness"], "cost": r["cost"],
@@ -87,7 +81,7 @@ def baseline_row(scenario_name, scenario, ref):
 
 
 def improvement_pct(baseline_value, value):
-    """How much lower than the baseline, in percent (positive = better)."""
+    
     return round((baseline_value - value) / baseline_value * 100, 2)
 
 
@@ -114,16 +108,25 @@ def summarize(rows, scenario_name, name, generations, base):
 
 
 def baseline_summary(scenario_name, base):
-    return {"scenario": scenario_name, "algorithm": "Baseline", "generations": "",
-            "runs": 1, "fitness_mean": round(base["fitness"], 4), "fitness_std": 0,
-            "fitness_best": round(base["fitness"], 4),
-            "cost_mean": round(base["cost"], 4), "co2_mean": round(base["co2"], 4),
-            "time_mean_sec": 0, "fitness_improvement_pct": 0, "cost_improvement_pct": 0}
-
-
+    return {
+        "scenario": scenario_name,
+        "algorithm": "Baseline",
+        "generations": "",
+        "runs": 1,
+        "fitness_mean": round(base["fitness"], 4),
+        "fitness_std": 0,
+        "fitness_best": round(base["fitness"], 4),
+        "peak_grid_mean": round(base["peak_grid"], 4),
+        "peak_grid_std": 0,
+        "cost_mean": round(base["cost"], 4),
+        "co2_mean": round(base["co2"], 4),
+        "time_mean_sec": 0,
+        "fitness_improvement_pct": 0,
+        "cost_improvement_pct": 0
+    }
 
 def tune(algorithms, scenario_name, scenario, ref):
-    """Try every population size x mutation probability."""
+    
     rows = []
 
     for name, fn in algorithms.items():
@@ -173,10 +176,10 @@ def save_csv(path, rows):
 
 
 if __name__ == "__main__":
-    algorithms = {"GA": run_ga}
-    run_ma = load_run_ma()
-    if run_ma is not None:
-        algorithms["MA"] = run_ma
+    algorithms = {
+    "GA": run_ga,
+    "MA": run_ma
+}
 
     rows, summary, tuning_rows = [], [], []
     for scenario_name, scenario in SCENARIOS.items():
