@@ -8,7 +8,6 @@ from data.data import W_COST,W_PEAK,WINDOW_PENALTY,PEAK_PENALTY,PEAK_THRESHOLD_K
 
 st.set_page_config(page_title='GridLab | Smart Energy',page_icon='⚡',layout='wide')
 st.markdown('''<style>.block-container{padding-top:2rem;max-width:1450px} [data-testid="stMetric"]{background:white;border:1px solid #DCE6EE;border-radius:14px;padding:16px} h1,h2,h3{letter-spacing:-.025em}</style>''',unsafe_allow_html=True)
-st.caption('CAPITAL UNIVERSITY  /  AI310 · CS361  /  PROJECT 20')
 st.title('⚡ GridLab | Smart energy optimizer')
 st.write('Demand-side management · 24-hour scheduling · Genetic & Memetic algorithms')
 with st.sidebar:
