@@ -1,6 +1,6 @@
 import pandas as pd
 
-r = pd.read_csv("results/results.csv")
+r = pd.read_csv("../results/results.csv")
 r = r[r.algorithm.isin(["GA", "MA"])].copy()
 r["generations"] = r["generations"].astype(int)
 keys = ["scenario", "algorithm", "generations"]
@@ -17,7 +17,7 @@ peak_tbl = r.groupby(keys)["peak_grid"].agg(
 eval_tbl = r.groupby(keys)["evaluations"].mean().round(0).rename("evaluations_mean")
 
 out = pd.concat([time_tbl, peak_tbl, eval_tbl], axis=1).reset_index()
-out.to_csv("results/extra_metrics.csv", index=False)
+out.to_csv("../results/extra_metrics.csv", index=False)
 pd.set_option("display.width", 200, "display.max_rows", 100)
 print(out.to_string(index=False))
 

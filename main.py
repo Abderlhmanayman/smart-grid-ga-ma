@@ -108,6 +108,7 @@ def summarize(rows, scenario_name, name, generations, base):
 
 
 def baseline_summary(scenario_name, base):
+
     return {
         "scenario": scenario_name,
         "algorithm": "Baseline",
@@ -124,6 +125,16 @@ def baseline_summary(scenario_name, base):
         "fitness_improvement_pct": 0,
         "cost_improvement_pct": 0
     }
+
+    return {"scenario": scenario_name, "algorithm": "Baseline", "generations": "",
+            "runs": 1, "fitness_mean": round(base["fitness"], 4), "fitness_std": 0,
+            "fitness_best": round(base["fitness"], 4),
+            "peak_grid_mean": round(base["peak_grid"], 4), "peak_grid_std": 0,
+            "cost_mean": round(base["cost"], 4), "co2_mean": round(base["co2"], 4),
+            "time_mean_sec": 0, "fitness_improvement_pct": 0, "cost_improvement_pct": 0}
+
+
+
 
 def tune(algorithms, scenario_name, scenario, ref):
     
