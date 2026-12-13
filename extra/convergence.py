@@ -25,7 +25,7 @@ LABELS = {
    "dual_ev_solar_optimised": "Dual EV + solar",
 }
 
-algorithms = {"GA": main.run_ga, "MA": main.load_run_ma()}
+algorithms = {"GA": main.run_ga, "MA": main.run_ma}
 params = {**main.PARAMS, "generations": GENERATIONS}
 
 curves = {}  # (scenario, alg) -> (mean_fit, std_fit, mean_evals)

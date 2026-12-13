@@ -20,7 +20,7 @@ params = {**main.PARAMS, "generations": GENERATIONS}
 
 schedules = {"Baseline": baseline_schedule(scenario)}
 schedules["GA"], _ = main.run_ga(scenario, params, SEED)
-schedules["MA"], _ = main.load_run_ma()(scenario, params, SEED)
+schedules["MA"], _ = main.run_ma(scenario, params, SEED)
 
 # Table: start hour of every appliance
 print(f"{'Appliance':<20}{'Baseline':>10}{'GA':>6}{'MA':>6}")

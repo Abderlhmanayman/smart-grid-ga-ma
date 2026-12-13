@@ -576,9 +576,6 @@ def main():
 
     prepare_output_folder()
 
-    print("\nCleaning old visualization files...")
-
-    remove_old_plots()
 
     print("\nGenerating combined plots...")
 
